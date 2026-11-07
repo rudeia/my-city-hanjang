@@ -756,11 +756,23 @@ body {
   margin:6px
 }
 .city-footer {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 18px;
   max-width:1200px;
   margin:auto;
   padding:15px 24px 25px;
   font-size:11px;
   color:var(--p-sub)
+}
+.city-footer a {
+  color:inherit;
+  text-underline-offset:3px
+}
+.city-footer a:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:4px
 }
 .facility-grid {
   --lane: 18px;

@@ -765,7 +765,10 @@ export default function CityStudio() {
           {p.view === "board" && board && <BoardLayoutEditor plan={p} document={board} onChange={change} disabled={!ready || exporting}/>}
         </fieldset>
       </main>
-      <footer className="city-footer">이 브라우저에 자동 저장 · 다른 기기로 옮길 때는 활동 파일 저장</footer>
+      <footer className="city-footer">
+        <span>이 브라우저에 자동 저장 · 다른 기기로 옮길 때는 활동 파일 저장</span>
+        <a href="./privacy.html">개인정보처리방침</a>
+      </footer>
     </div>
   );
 }
