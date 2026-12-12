@@ -15,7 +15,7 @@ try {
   const button=name=>page.getByRole("button",{name,exact:true});
   const go=name=>button(name).click();
   const fill=(key,value)=>page.locator('[data-field="'+key+'"]').fill(value);
-  const data=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).planning,STORAGE_KEY);
+  const data=()=>page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).planning,STORAGE_KEY);
   const file=(name,obj)=>({name,mimeType:"application/json",buffer:Buffer.from(JSON.stringify(obj))});
   async function shot(name) {
     await page.evaluate(()=>document.fonts.ready);

@@ -3,8 +3,9 @@ import { loadModule } from "./load-module.mjs";
 const s = await loadModule("src/storage.ts"),
   m = await loadModule("src/model.ts");
 const entries = new Map();
-globalThis.localStorage = {
+globalThis.sessionStorage = {
   getItem: (key) => entries.get(key) ?? null,
+  removeItem: key => entries.delete(key),
   setItem: (key, value) => entries.set(key, String(value)),
 };
 assert.equal(s.readSavedDocument(), null);
@@ -30,7 +31,7 @@ assert.throws(() =>
   ),
 );
 assert.equal(entries.get(s.STORAGE_KEY), before);
-globalThis.localStorage.setItem = () => {
+globalThis.sessionStorage.setItem = () => {
   throw Error("quota");
 };
 await assert.rejects(() =>
@@ -40,6 +41,10 @@ assert.equal(entries.get(s.STORAGE_KEY), before);
 entries.set(s.STORAGE_KEY, "corrupted");
 assert.throws(() => s.readDocument());
 assert.equal(entries.get(s.STORAGE_KEY), "corrupted");
+entries.set("other-app", "합성-보존");
+s.endTabActivity();
+assert.equal(s.readSavedDocument(), null);
+assert.equal(entries.get("other-app"), "합성-보존");
 const a = { ...doc, planning: { ...doc.planning, city: " A " } };
 assert.equal(s.parseActivityFile(s.activityFile(a)).planning.city, " A ");
 console.log(

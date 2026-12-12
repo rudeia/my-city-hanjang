@@ -1393,3 +1393,16 @@ body {
   .city-plan-app[data-large=true] .city-view-tabs button {flex-direction:column}
   .city-plan-app[data-large=true] .lab-intro .wiki-links {grid-template-columns:1fr}
 }
+.tab-handoff {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  max-width:1200px; margin:auto; padding:6px clamp(14px,3vw,24px) 0;
+  color:var(--p-sub); font-size:var(--small-size); line-height:1.55;
+}
+.tab-handoff button {flex:none}
+.tab-exit {
+  width:min(460px,calc(100% - 28px)); padding:20px; border:1px solid var(--accent);
+  border-radius:10px; color:var(--p-ink); background:#fffefa; line-height:1.65;
+}
+.tab-exit::backdrop {background:#122f2db0}
+.tab-exit h2 {font-size:1.28em;margin-top:0}
+.tab-exit button {margin:4px 6px 0 0}

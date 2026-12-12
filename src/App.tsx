@@ -7,9 +7,11 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   blankDocument as emptyDocument,
-  readSavedDocument,
+  startTabActivity,
+  endTabActivity,
   writeDocument,
   MAX_FILE_BYTES,
   FILE_SIZE_MESSAGE,
@@ -438,6 +440,28 @@ function useLargeText() {
 }
 
 export default function CityStudio() {
+  const [session, setSession] = useState<number | null>(0);
+  useEffect(() => {
+    // Do not let a back/forward cache entry bring back the previous student's DOM.
+    function hide(e: PageTransitionEvent) {
+      if (e.persisted) flushSync(() => setSession(null));
+    }
+    function show(e: PageTransitionEvent) {
+      if (e.persisted) setSession(1);
+    }
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", show);
+    return () => {
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", show);
+    };
+  }, []);
+  // Remount the entire activity, including pending imports, dialogs and undo history.
+  return session === null ? null :
+    <Activity key={session} initialEntry={session === 0} onEnd={() => setSession(session + 1)} />;
+}
+
+function Activity({initialEntry, onEnd}: {initialEntry: boolean; onEnd: () => void}) {
   const [large,toggleLarge] = useLargeText();
   const [hasDraft,setHasDraft] = useState(false);
   const [invalid,setInvalid] = useState<PlanField | null>(null);
@@ -456,7 +480,11 @@ export default function CityStudio() {
     exportLock = useRef(false);
   const importInput = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<Draft | null>(null);
-  const [queue] = useState(() => createSaveQueue<Draft>((snapshot) => writeDocument(snapshot)));
+  const exitDialog = useRef<HTMLDialogElement>(null);
+  const ended = useRef(false);
+  const [queue] = useState(() => createSaveQueue<Draft>(async snapshot => {
+    if (!ended.current) await writeDocument(snapshot);
+  }));
   const p = envelope.planning || initial,
     checks = planChecks(p).filter(c=>!c.optional),
     done = checks.filter((c) => c.done).length;
@@ -466,7 +494,7 @@ export default function CityStudio() {
   useEffect(() => {
     let active = true;
     Promise.resolve()
-      .then(() => readSavedDocument())
+      .then(() => startTabActivity(initialEntry))
       .then((saved) => {
         const draft = saved ?? emptyDocument();
         if (!active) return;
@@ -474,7 +502,7 @@ export default function CityStudio() {
         setEnvelope(draft);
         setReady(true);
         setHasDraft(!!saved);
-        setMessage(saved ? "저장한 활동을 불러왔습니다." : "새 활동입니다. 작성한 내용은 이 브라우저에 자동으로 저장됩니다.");
+        setMessage(saved ? "저장한 활동을 불러왔습니다." : "새 활동입니다. 이어 쓰려면 ‘활동 파일 열기’를 누르세요.");
       })
       .catch((e) => {
         if (active) {
@@ -484,9 +512,24 @@ export default function CityStudio() {
       });
     return () => {
       active = false;
+      ended.current = true;
     };
-  }, []);
+  }, [initialEntry]);
+  function finishActivity() {
+    try {
+      endTabActivity();
+    } catch {
+      setError(true);
+      setMessage("임시 저장을 정리할 수 없습니다. 활동 파일을 보관하고 이 탭을 닫으세요.");
+      exitDialog.current?.close();
+      return;
+    }
+    ended.current = true;
+    onEnd();
+    window.scrollTo(0, 0);
+  }
   function change(next: CityPlan) {
+    if (ended.current) return;
     setInvalid(null);
     const d = { ...latest.current, planning: next };
     revision.current++;
@@ -509,7 +552,7 @@ export default function CityStudio() {
           setHasDraft(true);
           setDirty(false);
           setError(false);
-          setMessage("이 브라우저에 저장했습니다.");
+          setMessage("이 탭에 임시 저장했습니다.");
         }
         return true;
       } catch (e) {
@@ -640,7 +683,7 @@ export default function CityStudio() {
       setHasDraft(true);
       setInvalid(null);
       setError(false);
-      setMessage("활동 파일을 불러왔습니다. 이 브라우저에서 이어서 작성할 수 있습니다.");
+      setMessage("활동 파일을 불러왔습니다. 이 탭에서 이어서 작성할 수 있습니다.");
     } catch (e) {
       setError(true);
       setMessage(
@@ -775,6 +818,19 @@ export default function CityStudio() {
         {stageViews.map((view, i) => <button key={view} type="button" aria-label={stageLabels[i]} aria-description={stageDone[i] ? "작성 완료" : undefined} aria-current={p.view === view ? "step" : undefined} aria-pressed={p.view === view} disabled={!ready || exporting} onClick={() => show(view)}>
           <span className="stage-number">{stageDone[i] ? "✓" : i+1}</span><span>{stageLabels[i]}</span></button>)}
       </nav>
+      <div className="tab-handoff">
+        <span>이 탭에만 임시 저장됩니다. 닫거나 떠나기 전에 활동 파일을 받으세요.</span>
+        <button type="button" disabled={exporting || !!saving} onClick={() => exitDialog.current?.showModal()}>활동 종료</button>
+      </div>
+      <dialog ref={exitDialog} className="tab-exit" aria-labelledby="tab-exit-title">
+        <h2 id="tab-exit-title">이 탭의 활동을 종료할까요?</h2>
+        <p>종료하면 이 탭의 임시 답안이 사라집니다. 이어서 쓰려면 활동 파일을 개인 보관 장소에 저장한 뒤 종료하세요.</p>
+        <p>공용 기기에서는 다른 활동 탭도 각각 종료하고, 내려받은 파일이 기기에 남지 않도록 확인하세요.</p>
+        {error && <p role="alert">{message}</p>}
+        <button type="button" onClick={() => exitDialog.current?.close()}>취소</button>
+        <button type="button" onClick={downloadActivity}>활동 파일 받기</button>
+        <button type="button" className="plan-primary" onClick={finishActivity}>종료하고 새로 시작</button>
+      </dialog>
       <div className={"city-save-message " + (error ? "save-error" : "")} role={error ? "alert" : "status"} aria-live="polite">
         {message}
         {!ready && error && <button type="button" onClick={() => location.reload()}>다시 불러오기</button>}
@@ -901,8 +957,8 @@ export default function CityStudio() {
         </fieldset>
       </main>
       <footer className="city-footer">
-        <span>이 브라우저에 자동 저장 · 다른 기기로 옮길 때는 활동 파일 저장</span>
-        <a href="./privacy.html">개인정보처리방침</a>
+        <span>이 탭을 닫은 후에는 활동 파일로 이어 쓸 수 있습니다.</span>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a>
       </footer>
       </Library>
     </div>

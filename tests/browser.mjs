@@ -21,7 +21,7 @@ page.on("request", (r) => {
 });
 try {
   await page.goto(base);
-  await page.getByText("새 활동입니다. 작성한 내용은 이 브라우저에 자동으로 저장됩니다.", { exact: true }).waitFor();
+  await page.getByText("새 활동입니다. 이어 쓰려면 ‘활동 파일 열기’를 누르세요.", { exact: true }).waitFor();
   await page.getByRole("heading",{name:"도시를 계획하는 첫 장",exact:true}).waitFor();
   assert.match(await page.locator(".student-step-guide").innerText(), /개념 두 가지를 골라/);
   for(const [key,value] of Object.entries({theoryCommon:"주민의 이용 조건",theoryTension:"중심부와 외곽의 차이",theoryPriority:"차 없는 주민을 우선"}))await page.locator(`[data-field="${key}"]`).fill(value);
@@ -149,9 +149,9 @@ try {
     await page.getByRole("button", { name: "지금 저장", exact: true }).click();
     await page
       .locator(".city-save-message")
-      .filter({ hasText: "이 브라우저에 저장했습니다." })
+      .filter({ hasText: "이 탭에 임시 저장했습니다." })
       .waitFor();
-    return page.evaluate(() => JSON.parse(localStorage.getItem("my-city-hanjang:activity:v1")));
+    return page.evaluate(() => JSON.parse(sessionStorage.getItem("my-city-hanjang:tab-draft:v1")));
   };
   let data = await saved();
   assert.equal(data.planning.city, "채움시");
@@ -211,7 +211,7 @@ try {
   const second = await browser.newContext({ acceptDownloads: true });
   const other = await second.newPage();
   await other.goto(base);
-  await other.getByText("새 활동입니다. 작성한 내용은 이 브라우저에 자동으로 저장됩니다.", { exact: true }).waitFor();
+  await other.getByText("새 활동입니다. 이어 쓰려면 ‘활동 파일 열기’를 누르세요.", { exact: true }).waitFor();
   await other.getByRole("heading",{name:"도시를 계획하는 첫 장",exact:true}).waitFor();
   await other
     .locator('input[type=file][accept=".json,application/json"]')
@@ -219,7 +219,7 @@ try {
   await other.getByRole("button", { name: "파일 내용 불러오기", exact: true }).click();
   await other.getByText("활동 파일을 불러왔습니다.", { exact: false }).waitFor();
   const imported = await other.evaluate(() =>
-    JSON.parse(localStorage.getItem("my-city-hanjang:activity:v1")),
+    JSON.parse(sessionStorage.getItem("my-city-hanjang:tab-draft:v1")),
   );
   assert.equal(imported.planning.city, "채움시");
   assert.equal(imported.planning.placementReview, review);
@@ -238,7 +238,7 @@ try {
   });
   await other.locator(".city-save-message.save-error").waitFor();
   assert.equal(
-    (await other.evaluate(() => JSON.parse(localStorage.getItem("my-city-hanjang:activity:v1"))))
+    (await other.evaluate(() => JSON.parse(sessionStorage.getItem("my-city-hanjang:tab-draft:v1"))))
       .planning.city,
     "채움시",
   );
