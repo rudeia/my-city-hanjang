@@ -1,0 +1,61 @@
+.city-plan-app .case-figure,.case-notes,.case-contrast{
+  margin:20px 0;
+  background:#f6f6ee;
+  border:1px solid #d4dccd;
+  padding:20px;
+  overflow-wrap:anywhere;
+}
+.city-plan-app .case-figure small{font-weight:650;color:#4b6358}
+.city-plan-app .case-study h3,.city-plan-app .case-contrast h3{margin:5px 0 12px}
+.case-inquiry{
+  margin-top:18px;
+  border-top:1px solid #bdcfc5;
+  padding-top:16px;
+}
+.city-plan-app .case-inquiry h4{
+  font-size:1.08em;
+  font-weight:650;
+  margin:0;
+  color:#153f33;
+  line-height:1.65;
+  text-wrap:pretty;
+}
+.city-plan-app .case-study .case-solution{margin-top:8px}
+.city-plan-app .case-solution[open] summary{margin-bottom:8px}
+.case-study .weight-calculation{font-size:var(--note-size);font-variant-numeric:tabular-nums}
+.case-study .case-principle{border-bottom:1px solid #c6d7cc;padding-bottom:8px;margin-bottom:24px}
+.city-plan-app .case-principle summary{font-size:var(--body-size)}
+.case-figure .case-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0}
+.city-plan-app .case-switch button{font-size:var(--control-size);min-height:44px;padding:6px 3px;white-space:normal;line-height:1.4}
+.case-figure figure{margin:0}
+.case-figure svg{display:block;width:100%;max-height:325px;margin:auto}
+.case-figure figcaption,.case-figure caption{font-size:var(--note-size);line-height:1.65;margin:8px 0;text-align:left;color:#425951}
+.town-label{font-size:15px;text-anchor:middle;font-weight:650;fill:#204235;stroke:#fffdf7;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+.case-figure table{border-collapse:collapse;text-align:center;width:100%;background:#fffefa;font-size:var(--control-size)}
+.case-figure td,.case-figure th{padding:8px 6px;border-bottom:1px solid #d8ded1;line-height:1.55}
+.case-figure th:first-child{width:32%;text-align:left}
+.case-figure tr[data-active=true]{background:#daecdc;color:#254b3c}
+.case-figure tfoot{font-weight:700;background:#f3e6c9}
+.case-figure .case-outcome{font-weight:700;color:#245445}
+.flow-line{display:flex;align-items:center;justify-content:space-between;text-align:center;background:#fffefa;color:#315644;padding:12px 7px;font-size:16px}
+.flow-line span:nth-child(3){background:#e1edda;padding:8px}
+.shop-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:20px auto;max-width:430px}
+.shop-grid span{aspect-ratio:1/1;background:#fffcf4;border:1px dashed #966145;border-radius:2px}
+.shop-grid .stayed{background:#3b735e;border:1px solid #265844}
+.city-plan-app .case-study>label{display:block;font-size:var(--body-size);font-weight:650;line-height:1.5}
+.city-plan-app .case-study textarea,.city-plan-app .case-study select{
+ display:block;width:100%;min-width:0;max-width:100%;margin:8px 0 16px;padding:12px;
+ font-size:var(--body-size);line-height:1.7;border:1px solid var(--control-line);border-radius:5px;background:white;
+}
+.case-notes p{margin:6px 0;white-space:pre-wrap}
+.case-notes .read-theory{margin:12px 0 0}
+.case-study a{overflow-wrap:anywhere}
+.city-plan-app .case-figure p:last-child{margin-bottom:0}
+@media(max-width:720px){
+ .city-plan-app .case-figure,.case-notes,.case-contrast{margin:16px 0;padding:12px}
+ .city-plan-app .case-switch button{font-size:var(--note-size)}
+ .case-figure table,.flow-line{font-size:var(--small-size)}
+ .case-figure td,.case-figure th{padding:8px 2px}
+ .flow-line span:nth-child(3){padding:6px 3px}
+ .city-plan-app .wiki-body>.wiki-links:first-of-type button:last-child:nth-child(odd){grid-column:1/-1}
+}

@@ -1,0 +1,67 @@
+.inquiry,.criterion,.teacher {
+  color:var(--p-ink);
+  background:#fffef9;
+  padding:16px 20px;
+  margin:16px auto;
+  max-width:1120px;
+  border:1px solid #d2dcd5;
+  border-left:4px solid #477765;
+  overflow-wrap:anywhere;
+}
+.inquiry p,.criterion p,.teacher p { margin:8px 0; }
+.city-plan-app .inquiry summary,.teacher summary {cursor:pointer;font-weight:700;color:#254d44;line-height:1.6;}
+.inquiry[open]>summary,.teacher details[open]>summary {margin-bottom:12px}
+.inquiry a {color:#245b50;text-underline-offset:4px}
+.inquiry .line,.teacher .line,.switcher {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.inquiry .line,.teacher .line {justify-content:space-between}
+.switcher {gap:4px}
+.city-plan-app .switcher button {min-height:42px;padding:6px 14px}
+.inquiry select,.criterion select,.teacher input:not([type=checkbox]),.inquiry input,.inquiry textarea {
+  max-width:100%;min-width:0;background:white;border:1px solid var(--control-line);border-radius:5px;padding:8px;min-height:42px;
+}
+.criterion select,.transfer textarea,.transfer input,.teacher input:not([type=checkbox]) {display:block; width:100%; margin:8px 0;}
+.path-picker {background:#edf5ec;position:relative}
+.path-picker .line>strong {font-size:18px}
+.path-picker .line>span {flex:auto}
+.review {border-left-color:#b87d3e;background:#fffbef}
+.city-plan-app .review button {display:block;width:100%;text-align:left;margin:5px 0}
+.review button b {margin-right:8px}
+.analysis {padding:14px}
+.access-map {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.access-map>div {background:#f0efea;min-height:52px;text-align:center; font-size:var(--small-size);line-height:1.4;padding:3px 0}
+.access-map small {display:block;font-size:12px;}
+.access-map .target {background:#255e4e;color:white}
+.access-map .origin {background:#daebdf;color:#1e483f;font-weight:bold}
+.access-map .blocked {background:#f7dbcd;color:#76351b}
+.land {display:grid;grid-template-columns:4.5em 1fr 6em;gap:6px;align-items:center;font-size:var(--note-size)}
+.land meter {width:100%}
+.city-plan-app .facility-cell[data-selected-strategy=true] {box-shadow:inset 0 0 0 3px #255e4e;}
+.teacher {position:fixed;margin:auto;width:min(840px,94vw);max-height:90dvh;background:#fffef9;border:1px solid var(--control-line);}
+.teacher::backdrop {background:#1a38375c}
+.teacher .student-row {padding:16px 0;border-top:1px dashed #adc1b6}
+.teacher .evidence {white-space:pre-wrap;max-height:35vh;overflow:auto;padding:12px;background:#f0f4f0}
+.teacher input[type=checkbox] {margin-right:6px}
+.teacher .line label {padding-block:6px}
+.transfer details {margin-bottom:14px}
+@media(max-width:650px){
+  .inquiry,.criterion {padding:12px;}
+  .inquiry .line>span {width:100%}
+  .access-map>div {font-size:13px}
+  .city-plan-app .switcher button {padding:7px 9px;font-size:var(--note-size)}
+  .city-plan-app .plan-editor,.city-plan-app .design-left,.city-plan-app .map-paper {min-width:0}
+  .city-plan-app .inquiry select,.city-plan-app .criterion select {width:100%}
+}
+
+.teacher .lesson-list {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));
+  gap:8px;
+  margin:10px 0 24px;
+}
+.teacher .lesson-list button {text-align:left;min-height:44px}
+.teacher .line:first-child {align-items:baseline;margin-bottom:10px}
+.teacher .line:first-child h2 {margin:0}
+@media(max-width:540px) {
+  .teacher .lesson-list {grid-template-columns:1fr 1fr}
+  .teacher .lesson-list button {padding:7px;font-size:var(--small-size)}
+}

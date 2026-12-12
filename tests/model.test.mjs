@@ -16,7 +16,11 @@ assert.equal(m.planChecks(p).filter((x) => x.done).length, 0);
 assert.deepEqual(m.cleanCityPlan(p), p);
 assert.equal(m.roadEdges.length, 49);
 assert.equal(new Set(m.roadEdges.map((e) => e.id)).size, 49);
+assert.match(m.placementStatus(p), /시설을 한 곳/);
+p.cells[7] = { type: "home", strategy: null };
+assert.match(m.placementStatus(p), /전략 번호/);
 p.cells[7] = { type: "home", strategy: 0 };
+assert.match(m.placementStatus(p), /이유/);
 const cells = structuredClone(p.cells);
 for (const edge of m.roadEdges) p = m.setRoad(p, edge.id, true);
 assert.deepEqual(p.cells, cells);
@@ -80,8 +84,14 @@ p = {
 };
 p = m.setRoad(p, "h:1:2", true);
 p = m.setRoad(p, "v:1:2", true);
-assert.ok(m.planChecks(p).every((x) => x.done));
-assert.ok(m.cityDeclaration(p).includes("연결시는"));
+assert.match(m.placementStatus(p), /배치가 전략에서 밝힌 이유/);
+assert.equal(m.planChecks(p).find(x=>x.name === "공간 구상도").done,false);
+p.placementReview = "주거에서 생활시설까지 길이 이어지지만 실제 걸리는 시간은 확인할 수 없다.";
+assert.equal(m.placementStatus(p), "");
+assert.deepEqual(m.planChecks(p).filter(x=>!x.done).map(x=>x.name),
+  ["이론 비교","나의 좋은 도시 기준","도시 선언","기준과 시설 연결","의견과 수정"]);
+assert.equal(m.cleanCityPlan(JSON.parse(JSON.stringify(p))).placementReview, p.placementReview);
+assert.ok(m.cityDeclaration(p).includes("도시 선언 자동 초안 · 연결시"));
 const report = m.planReportSections(p);
 assert.ok(report.flatMap((s) => s.paragraphs).includes(p.plans[0].reason));
 const map = b.cityMapSVG(p);
@@ -92,7 +102,7 @@ assert.ok(output.svg.includes(p.slogan));
 assert.ok(output.svg.includes(p.plans[0].place));
 assert.ok(output.svg.includes("10.3390/smartcities4010006"));
 const reportImage = b.makePlanReport(p);
-for (const value of [p.city, p.plans[0].reason, p.plans[0].learning, p.plans[0].limit, "10.3390/smartcities4010006"])
+for (const value of [p.city, p.plans[0].reason, p.plans[0].learning, p.plans[0].limit, p.placementReview, "10.3390/smartcities4010006"])
   assert.ok(reportImage.svg.includes(value));
 assert.ok(reportImage.svg.includes('data-road="h:1:2" data-present="true"'));
 const hostileReport = b.makePlanReport({ ...p, city: "<script>bad</script>" });
@@ -214,3 +224,22 @@ for(const key of ['keywords','mark','meaning','declaration']){
  assert.ok(!examples.fieldExamples[key].text.includes('\\n'));
 }
 console.log('PASS: brand and declaration examples remain separate readable text fields');
+
+// The teacher's text-only view needs the photo credit. Illustrated reports print it with the photo.
+const detached={...p,city:"한강1",declaration:"",referenceImage:"data:image/jpeg;base64,YWJj",referenceSource:"자료제공자XYZ",
+  plans:p.plans.map(s=>({...s,source:"",learning:"미연결연구메모",limit:"미연결한계"}))};
+const retained=m.cleanCityPlan(JSON.parse(JSON.stringify(detached)));
+assert.equal(retained.plans[0].learning,"미연결연구메모");
+assert.equal(retained.plans[0].limit,"미연결한계");
+for(const output of [
+  m.planReportSections(retained).flatMap(s=>s.paragraphs).join("\n"),
+  b.makePlanReport(retained).svg,
+  b.makePlanReportPages(retained).map(page=>page.svg).join(""),
+  b.makePlanBoard(retained).svg
+]){
+  assert.match(output,/도시 선언 자동 초안 · 한강1/);
+  assert.doesNotMatch(output,/한강1는|미연결연구메모|미연결한계/);
+  assert.equal(output.split("자료제공자XYZ").length,2);
+}
+assert.doesNotMatch(b.makePlanBoard(separated).svg,/도시 선언 자동 초안/);
+console.log("PASS: labelled auto draft, retained unlinked notes, single credit in teacher and illustrated reports");

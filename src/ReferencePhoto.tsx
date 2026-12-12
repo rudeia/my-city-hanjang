@@ -3,10 +3,10 @@ import type { CityPlan } from "./model";
 export function ReferencePhotoView({ plan }: { plan: CityPlan }) {
   return plan.referenceImage ? (
     <figure className="reference-photo">
-      <h3>참고한 도시의 위성사진</h3>
+      <h3>모델 도시의 사진·지도</h3>
       <img
         src={plan.referenceImage}
-        alt={plan.referenceTitle || plan.modelCity || "학생이 올린 참고사진"}
+        alt={plan.referenceTitle || plan.modelCity || "학생이 첨부한 사진 또는 지도"}
         data-reference-image
       />
       <figcaption>
@@ -45,7 +45,7 @@ export default function ReferencePhoto({
       await new Promise<void>((resolve, reject) => {
         image.onload = () => resolve();
         image.onerror = () =>
-          reject(Error("사진을 읽지 못했어요. 다른 이미지 파일을 골라 주세요."));
+          reject(Error("사진을 읽지 못했습니다. 다른 이미지 파일을 선택하세요."));
         image.src = url;
       });
       const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
@@ -53,18 +53,18 @@ export default function ReferencePhoto({
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw Error("이 브라우저에서 사진을 준비하지 못했어요.");
+      if (!ctx) throw Error("이 브라우저에서 이미지를 처리하지 못했습니다.");
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       let data = canvas.toDataURL("image/jpeg", 0.82);
       if (data.length > 1400000) data = canvas.toDataURL("image/jpeg", 0.6);
       if (data.length > 1400000)
-        throw Error("사진이 너무 커요. 필요한 범위만 캡처해서 다시 올려 주세요.");
+        throw Error("이미지 용량이 큽니다. 필요한 부분만 잘라 다시 올리세요.");
       onChange({ ...latest.current, referenceImage: data });
-      setMessage("사진을 넣었어요.");
+      setMessage("이미지를 첨부했습니다. 아래에 출처를 적으세요.");
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "사진을 넣지 못했어요.");
+      setMessage(e instanceof Error ? e.message : "이미지를 첨부하지 못했습니다.");
     } finally {
       URL.revokeObjectURL(url);
       setBusy(false);
@@ -74,7 +74,7 @@ export default function ReferencePhoto({
   return (
     <section className="reference-photo-editor">
       <div className="reference-heading">
-        <h3>모델 도시의 위성사진</h3>
+        <h3>모델 도시의 사진·지도 (선택)</h3>
         <button type="button" onClick={() => input.current?.click()} disabled={disabled || busy}>
           {busy ? "사진 준비 중…" : plan.referenceImage ? "사진 바꾸기" : "사진 올리기"}
         </button>
@@ -90,7 +90,7 @@ export default function ReferencePhoto({
       {!plan.referenceImage && (
         <button className="photo-dropzone" type="button" onClick={() => input.current?.click()} disabled={disabled || busy}>
           <span aria-hidden="true" className="photo-placeholder">＋</span>
-          <span>위성사진 붙이기</span><small>JPG · PNG · WebP · 10MB 이하</small>
+          <span>사진·지도 첨부</span><small>JPG · PNG · WebP · 10MB 이하</small>
         </button>
       )}
       {plan.referenceImage && (
@@ -112,14 +112,14 @@ export default function ReferencePhoto({
             className="reference-remove"
             onClick={() => {
               onChange({ ...latest.current, referenceImage: "" });
-              setMessage("참고사진을 지웠어요. 도시 이름과 출처 기록은 남겨 두었어요.");
+              setMessage("이미지를 삭제했습니다. 도시 이름과 출처는 그대로 남습니다.");
             }}
           >
             사진 지우기
           </button>
         </>
       )}
-      <label htmlFor="reference-source">사진·자료 출처</label>
+      <label htmlFor="reference-source">사진·지도 출처 (첨부 시 필수)</label>
       <input
         id="reference-source"
         maxLength={600}

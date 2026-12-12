@@ -1,3 +1,4 @@
+import { caseParagraphs } from "./comparisons";
 import {stickerKinds,stickerSVG} from "./stickers";
 import { xml, lines, type BoardDocument, type BoardBlock } from "./svg-text";
 import {
@@ -10,6 +11,7 @@ import {
   planningConcepts,
   planningSources,
   planChecks,
+  ideaHistory,
   planReportSections,
   type CityPlan,
   type BoardBlockId,
@@ -41,11 +43,12 @@ function paragraph(
   size: number,
   color = ink,
   weight = 400,
+  spacing = 1.65,
 ) {
   const rows = value.split("\n").flatMap((v) => lines(v, width, size)),
-    height = rows.length * size * 1.65;
+    height = rows.length * size * spacing;
   return {
-    svg: rows.map((v, i) => text(v, x, y + i * size * 1.65, size, color, weight)).join(""),
+    svg: rows.map((v, i) => text(v, x, y + i * size * spacing, size, color, weight)).join(""),
     height,
   };
 }
@@ -92,8 +95,8 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
     const h=Math.max(32,bottom-b.top),saved=p.boardLayout?.[b.id];
     const scale=Math.max(.3,Math.min(2,(width-32)/b.w,saved?.scale??1));
     const x=Math.max(16,Math.min(width-16-b.w*scale,b.x+(saved?.x??0)));
-    const top=Math.max(16,b.top+(saved?.y??0));
-    const part=s.slice(b.start),transform=scale===1?`translate(${x-b.x} ${top-b.top})`:`translate(${x} ${top}) scale(${scale}) translate(${-b.x} ${-b.top})`;
+    const dy=Math.max(16-b.top,saved?.y??0),top=b.top+dy;
+    const part=s.slice(b.start),transform=scale===1?`translate(${x-b.x} ${dy})`:`translate(${x} ${top}) scale(${scale}) translate(${-b.x} ${-b.top})`;
     s=s.slice(0,b.start)+`<g data-board-block="${b.id}" transform="${transform}">${part}</g>`;
     blocks.push({id:b.id,label:b.label,baseX:b.x,baseY:b.top,baseWidth:b.w,baseHeight:h,scale,x,y:top,width:b.w*scale,height:h*scale});
   };
@@ -118,8 +121,8 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
   endBlock(identityBlock,y);
   if(p.goodCity.trim()) { const b=beginBlock("definition","좋은 도시의 정의",pad,y-24,contentWidth([["내가 생각하는 좋은 도시",23],[p.goodCity,27]])); add("내가 생각하는 좋은 도시",23,sub,500); y+=8; add(p.goodCity,27); y+=20; endBlock(b,y); }
   if(p.goodCityCriteria.trim()){ const b=beginBlock("criteria","나의 설계 기준",pad,y-24,contentWidth([["좋은 도시를 판단할 나의 기준",23],[p.goodCityCriteria,24]])); add("좋은 도시를 판단할 나의 기준",23,sub,500); y+=8; add(p.goodCityCriteria,24); y+=20; endBlock(b,y); }
-  const declarationBlock=beginBlock("declaration","도시 선언",pad,y-31,contentWidth([[cityDeclaration(p)||"도시 선언을 쓰면 여기에 표시돼요.",31]]));
-  add(cityDeclaration(p) || "도시 선언을 쓰면 여기에 표시돼요.", 31);
+  const declarationBlock=beginBlock("declaration","도시 선언",pad,y-31,contentWidth([[cityDeclaration(p)||"도시 선언 미작성",31]]));
+  add(cityDeclaration(p) || "도시 선언 미작성", 31);
   y += 30;
   endBlock(declarationBlock,y);
   const top = y,
@@ -127,10 +130,10 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
     splitX = 820,
     rightWidth = 708;
   const mapBlock=beginBlock("map","공간 구상도",pad,top-30,mapWidth);
-  s += text("우리가 계획한 공간", pad, top, 27, ink, 500);
+  s += text("내가 계획한 공간", pad, top, 27, ink, 500);
   s += cityMapSVG(p, pad, top + 24, mapWidth);
   const legend = paragraph(
-    "시설은 큰 칸, 도로는 칸 사이에 놓았어요. 거리와 시간은 따로 확인해요.",
+    "큰 칸은 시설, 칸 사이의 선은 도로를 나타낸다.",
     pad,
     top + (mapWidth * 408) / 504 + 70,
     mapWidth,
@@ -141,7 +144,7 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
   endBlock(mapBlock,top + (mapWidth*408)/504+85+legend.height);
   let ry = top;
   const firstStrategyBlock=beginBlock("strategy-0","전략 1·전략 제목",splitX-16,top-30,rightWidth+24);
-  s += text("약속을 만드는 세 전략", splitX, ry, 27, ink, 500);
+  s += text("도시의 약속을 실현할 세 전략", splitX, ry, 27, ink, 500);
   ry += 48;
   p.plans.forEach((strategy, i) => {
     const strategyBlock=i===0?firstStrategyBlock:beginBlock(`strategy-${i}` as BoardBlockId,`전략 ${i+1}`,splitX-16,ry-24,rightWidth+24);
@@ -192,7 +195,7 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
     s += text(heading, x, cy, 25, ink, 500);
     cy += 44;
     const body = paragraph(
-      value || "아직 작성하지 않았어요.",
+      value || "미작성",
       x,
       cy,
       columnWidth,
@@ -207,7 +210,7 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
     b = note("tradeoff","계획에서 고려할 점", p.tradeoff, splitX);
   y = Math.max(a, b) + 42;
   if (p.check) {
-    const b=beginBlock("check","도시짓기 확인 계획",pad,y-25,inner);
+    const b=beginBlock("check","운영 중 확인할 점",pad,y-25,inner);
     add("도시를 지으며 확인할 것", 25, ink, 500);
     y += 10;
     add(p.check, 23, sub);
@@ -228,20 +231,20 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
     }
   }
   if (p.modelCity && p.referenceSource && !p.referenceImage) {
-    add("참고자료: " + p.referenceSource, 20, sub);
+    add("사진·지도 출처 · " + p.referenceSource, 20, sub);
     y += 18;
   }
   if(referenceBlock)endBlock(referenceBlock,y);
   if (p.referenceImage) {
-    const photoBlock=beginBlock("reference-photo","첨부한 도시 위성사진·출처",pad,y-25,inner);
-    add("참고한 도시의 위성사진", 25, ink, 500);
+    const photoBlock=beginBlock("reference-photo","사진·지도와 출처",pad,y-25,inner);
+    add("모델 도시의 사진·지도", 25, ink, 500);
     y += 12;
     s += `<image href="${p.referenceImage}" x="${pad}" y="${y}" width="${inner}" height="420" preserveAspectRatio="xMidYMid meet"/>`;
     y += 456;
     add(p.referenceTitle || p.modelCity || "도시·장소 이름 작성 전", 23, ink, 500);
     add("출처: " + (p.referenceSource || "출처 작성 전"), 20, sub);
     y += 12;
-    add("실제 도시를 살펴보는 참고자료입니다. 위의 공간 구상도와 구분해 읽어 주세요.", 20, sub);
+    add("설계에 참고한 실제 도시의 모습이다.", 20, sub);
     y += 30;
     endBlock(photoBlock,y);
   }
@@ -255,9 +258,10 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
       add(`${planningSources[id].name} · DOI ${planningSources[id].doi}`, 19, sub);
     y += 18;
   }
-  const done = planChecks(p).filter((c) => c.done).length;
+  const required=planChecks(p).filter(c=>!c.optional);
+  const done=required.filter(c=>c.done).length;
   add(
-    `작성 상태 ${done}/${planChecks(p).length} · 도시를 짓기 전의 계획입니다. 운영한 뒤 실제 모습과 비교해 보세요.`,
+    `작성 상태 ${done}/${required.length} · ${p.operation?"운영 결과는 계획 보고서에 실려 있습니다.":"도시를 짓기 전의 계획입니다."}`,
     19,
     sub,
   );
@@ -274,7 +278,7 @@ export function makePlanBoard(p: CityPlan): BoardDocument {
     blocks,
     width,
     height,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><title>${xml(p.city || "나의 도시")} · 브랜드 보드</title><desc>보고서와 같은 학생 작성 내용, 시설 구상도와 칸 사이 도로망</desc><style>text{font-family:${font};font-kerning:normal}</style>${rect(0, 0, width, height, paper)}${s}</svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><title>${xml(p.city || "나의 도시")} · 브랜드 보드</title><desc>도시의 특징과 설계 전략, 시설 배치와 도로 연결을 나타낸 구상도</desc><style>text{font-family:${font};font-kerning:normal}</style>${rect(0, 0, width, height, paper)}${s}</svg>`,
   };
 }
 
@@ -283,13 +287,13 @@ export function makePlanReport(p: CityPlan): BoardDocument {
   const width = 1600, pad = 100, inner = width - pad * 2;
   let y = 100, s = "";
   const add = (value: string, size = 26, color = ink, weight = 400) => {
-    const part = paragraph(value, pad, y, inner, size, color, weight);
+    const part = paragraph(value, pad, y, inner, size, color, weight, 1.46);
     s += part.svg;
     y += part.height + 18;
   };
   add("도시 한 장 · 나의 도시 계획 보고서", 24, sub);
   add(p.city || "도시 이름 미작성", 60, ink, 600);
-  planReportSections(p).forEach((section, index) => {
+  planReportSections(p, true).forEach((section, index) => {
     y += 32;
     s += rect(pad, y, inner, 2, line);
     y += 54;
@@ -300,7 +304,7 @@ export function makePlanReport(p: CityPlan): BoardDocument {
     if (index === 1 && p.referenceImage) {
       s += `<image href="${p.referenceImage}" x="${pad}" y="${y}" width="${inner}" height="440" preserveAspectRatio="xMidYMid meet"/>`;
       y += 480;
-      add(p.referenceTitle || p.modelCity || "참고사진", 23, sub);
+      add(p.referenceTitle || p.modelCity || "참고 사진", 23, sub);
       add("출처: " + (p.referenceSource || "미작성"), 22, sub);
     }
     if (index === 3) {
@@ -320,7 +324,9 @@ export function makePlanReport(p: CityPlan): BoardDocument {
 }
 
 /** A4 report pages: split text between complete lines; keep pictures and the map whole. */
-export function makePlanReportPages(p:CityPlan):BoardDocument[] {
+export function makePlanReportPages(p:CityPlan,mode:"plan"|"reflection"|"lesson"|boolean="plan"):BoardDocument[] {
+  if(typeof mode==="boolean")mode=mode?"reflection":"plan";
+  const reflection=mode==="reflection",lesson=mode==="lesson";
   const width=1600,height=width*297/210,pad=100,inner=width-pad*2,bottom=height-100;
   const pages:string[]=[];let y=100,s="";
   const next=()=>{pages.push(s);s="";y=100;};
@@ -333,28 +339,54 @@ export function makePlanReportPages(p:CityPlan):BoardDocument[] {
       s+=text(row,pad,y,size,color,weight);y+=size*1.65;
     });y+=18;
   };
-  add("도시 한 장 · 나의 도시 계획 보고서",24,sub);
-  add(p.city||"도시 이름 미작성",60,ink,600);
-  planReportSections(p).forEach((section,index)=>{
+  const label=lesson?"1차시 이론 탐구":reflection?"설계 성찰 기록":"계획 보고서";
+  add(lesson?"도시 한 장 · "+label:"도시 한 장 · 나의 도시 "+label,24,sub);
+  add(lesson?"내가 생각하는 좋은 도시":p.city||"도시 이름 미작성",60,ink,600);
+  const sections=planReportSections(p, true);
+  const [before,park,after,reason]=ideaHistory(p);
+  const pagesToPrint=lesson?[
+    {title:"탐구의 출발점",paragraphs:[before,
+      p.theoryConcepts.map(k=>planningConcepts[k].name).join(" · "),
+      ...p.theorySources.map(k=>planningSources[k].name)]},
+    {title:"관점 비교와 나의 판단",paragraphs:[park,
+      p.theoryCommon && "공통점 · "+p.theoryCommon,
+      p.theoryTension && "차이 · "+p.theoryTension,
+      p.theoryPriority && "우선할 관점 · "+p.theoryPriority]},
+    ...(caseParagraphs(p.caseRecords).length?[{title:"비교 탐구에서 내린 판단",paragraphs:caseParagraphs(p.caseRecords)}]:[]),
+    {title:"탐구 후 나의 기준",paragraphs:[after,p.goodCityReason,reason,p.goodCityCriteria]},
+  ]:reflection?[
+    {title:"좋은 도시의 조건과 설계 기준",paragraphs:[...ideaHistory(p),...caseParagraphs(p.caseRecords),p.goodCityCriteria,p.check]},
+    {title:"계획의 부담과 배치 점검",paragraphs:[p.tradeoff,p.placementReview]},
+    sections[6]
+  ]:sections;
+  pagesToPrint.forEach((section,index)=>{
     ensure(32+54+32*1.65+18+26*2.1);
     y+=32;s+=rect(pad,y,inner,2,line);y+=54;
     add(`${index+1}. ${section.title}`,32,ink,500);
     const values=section.paragraphs.filter(v=>v.trim());
     if(values.length)values.forEach(value=>add(value));else add("미작성",24,sub);
-    if(index===1&&p.referenceImage){
-      const title=p.referenceTitle||p.modelCity||"참고사진",source="출처: "+(p.referenceSource||"미작성");
+    if(mode==="plan"&&index===1&&p.referenceImage){
+      const title=p.referenceTitle||p.modelCity||"참고 사진",source="출처: "+(p.referenceSource||"미작성");
       const captions=paragraph(title,0,0,inner,23).height+paragraph(source,0,0,inner,22).height+36;
       ensure(480+captions);
       s+=`<image data-report-image="reference" href="${p.referenceImage}" x="${pad}" y="${y}" width="${inner}" height="440" preserveAspectRatio="xMidYMid meet"/>`;
       y+=480;add(title,23,sub);add(source,22,sub);
     }
-    if(index===3){
+    if(reflection && index===1){
+      const w=p.baseline?670:900,h=w*408/504;
+      ensure(h+100);
+      if(p.baseline)s+=text("수정 전",pad,y+24,24)+cityMapSVG({...p,...p.baseline},pad,y+52,w);
+      const x=p.baseline?pad+730:pad;
+      s+=text("현재 구상도",x,y+24,24)+cityMapSVG(p,x,y+52,w);
+      y+=h+100;
+    }
+    if(mode==="plan" && index===3){
       const mapHeight=900*408/504;ensure(mapHeight+32);
       s+=`<g data-report-image="map">${cityMapSVG(p,pad,y,900)}</g>`;y+=mapHeight+32;
     }
   });
-  const sources=selectedSources(p);
+  const sources=lesson?p.theorySources:reflection?[]:selectedSources(p);
   if(sources.length){ensure(24+28*1.65+18+22*1.65);y+=24;add("참고 자료",28,ink,500);sources.forEach(id=>add(`${planningSources[id].name} · DOI ${planningSources[id].doi}`,22,sub));}
   if(s)pages.push(s);
-  return pages.map((content,i)=>({name:"계획 보고서",width,height,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${xml(p.city||"나의 도시")} · 계획 보고서 ${i+1}</title><style>text{font-family:${font};font-kerning:normal}</style>${rect(0,0,width,height,paper)}${content}${text(`${i+1} / ${pages.length}`,width/2-25,height-42,22,sub)}</svg>`}));
+  return pages.map((content,i)=>({name:label,width,height,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${xml(p.city||"나의 도시")} · ${label} ${i+1}</title><style>text{font-family:${font};font-kerning:normal}</style>${rect(0,0,width,height,paper)}${content}${text(`${i+1} / ${pages.length}`,width/2-25,height-42,22,sub)}</svg>`}));
 }

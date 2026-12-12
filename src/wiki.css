@@ -1,0 +1,106 @@
+.city-plan-app .park-lab,.city-plan-app .city-wiki{
+  --forest:#215947;
+  --soft:#e9f2e8;
+  --rule:#c9d9cd;
+  color:#233f39;
+  background:#fffefa;
+  border:1px solid var(--rule);
+  overflow-wrap:anywhere;
+  word-break:keep-all;
+  line-height:1.72;
+}
+.park-lab{max-width:1120px;margin:16px auto 24px;box-shadow:1px 3px 0 #dfe9e1}
+.lab-intro{display:flex;align-items:center;gap:28px;padding:26px 34px;background:#faf6e9}
+.lab-intro>div:first-child{flex:1}
+.lab-intro span,.wiki-note{font-size:var(--note-size);color:#486054;font-weight:600}
+.city-plan-app .lab-intro h2{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.4;margin:8px 0 12px}
+.lab-intro p{margin:6px 0 14px}
+.park-cover{width:42%;transform:rotate(1.3deg);border:7px solid white;box-shadow:1px 3px 5px #4c45321c}
+.park-cover:before{content:"";position:absolute;top:-13px;left:38%;height:20px;width:25%;background:#e5d7acbd;transform:rotate(-5deg)}
+.park-scene{display:block;width:100%;height:auto}
+.park-lab>details,.lab-work{padding:12px 32px}
+.park-lab summary,.mobile-compare summary,.city-wiki summary{font-weight:650;color:#255642;cursor:pointer;padding:6px 0}
+.city-plan-app .lab-work h3,.city-plan-app .city-wiki h3{font-size:1.2em;line-height:1.5;margin:24px 0 8px}
+.park-lab .pair,.concept-figure>div{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.park-lab article{padding:16px;border-top:3px solid #91b9a7;background:#f2f7f0}
+.park-lab article:nth-child(2){background:#f8f4ec;border-color:#d0a667}
+.city-plan-app .park-lab h4{margin:0 0 10px;font-size:1.08em;font-weight:700;line-height:1.46}
+.park-pair .park-scene{max-width:370px;margin:auto}
+.park-pair strong{font-size:1.08em}
+.lab-result,.idea-quote{padding:12px 18px;border-left:3px solid #477765;background:#eff6f1;white-space:pre-wrap;overflow-wrap:anywhere}
+.idea-quote p{margin:4px 0}
+.city-plan-app .wiki-links{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.city-plan-app .wiki-links button,.city-plan-app button.read-theory{min-height:43px;line-height:1.48;white-space:normal}
+.city-plan-app .read-theory{color:#205341;border-color:#729489;background:#fffefa}
+.city-plan-app .read-theory:hover,.city-plan-app .wiki-index button:hover{background:#ecf4eb}
+.city-plan-app .read-theory:before{content:"";display:inline-block;width:11px;height:13px;border:1.5px solid currentColor;border-left-width:4px;margin-right:7px;vertical-align:-2px;border-radius:2px}
+.city-plan-app .save-actions .read-theory{min-height:34px}
+.city-plan-app .city-wiki{position:fixed;padding:0;width:min(810px,94vw);max-width:none;max-height:90dvh;border-radius:8px;overscroll-behavior:contain;box-shadow:0 16px 70px #102d2640}
+.city-wiki::backdrop{background:#1c372d88}
+html:has(.city-wiki[open]){overflow:hidden}
+.wiki-bar{position:sticky;top:0;z-index:1;background:#eff5ed;border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:10px 22px;gap:8px}
+.wiki-bar button:last-child{margin-left:auto}
+.wiki-body{padding:26px 40px 36px;font-size:var(--body-size);line-height:1.85}
+.city-plan-app .wiki-body h2{font-size:clamp(1.55rem,2.5vw,2rem);line-height:1.32;margin:0 0 14px;outline:none}
+.city-plan-app .wiki-body p{margin:8px 0 15px;white-space:normal}
+.city-plan-app .wiki-body input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--control-line);background:white;font-size:var(--body-size);border-radius:4px}
+.city-plan-app .wiki-lead{font-weight:550;padding:14px 18px;background:#f1f6ec;border-left:3px solid var(--forest)}
+.wiki-index{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+.city-plan-app .wiki-index button{text-align:left;padding:14px 6px;background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;color:var(--forest);line-height:1.55;white-space:normal}
+.wiki-index span{display:block;font-size:var(--note-size);color:#455950;margin-top:5px}
+.city-plan-app .city-wiki a{color:#156246;text-underline-offset:3px}
+.concept-figure{margin:18px 0;padding:12px;background:#faf6e9}
+.concept-figure>div{gap:8px;text-align:center}
+.concept-figure svg{display:block;width:100%;height:auto;max-height:170px}
+.concept-figure svg text{fill:#294237;font:600 13px sans-serif;text-anchor:middle}
+.concept-figure b,.concept-figure figcaption{font-size:var(--note-size);color:#405347}
+.concept-figure figcaption{margin:12px 0 0;border-top:1px dashed #cdbf9e;padding-top:10px}
+.city-plan-app .quiz{background:var(--soft);padding:18px;margin:24px 0}
+.city-plan-app .quiz h3{margin-top:0}
+.city-plan-app .quiz button{display:block;width:100%;margin:6px 0;text-align:left;white-space:normal}
+.city-plan-app .quiz p:last-child{margin:0}
+.mobile-compare{display:none}
+@media(max-width:720px){
+ .city-plan-app .lab-intro{padding:16px;display:block}
+ .city-plan-app .lab-intro h2{font-size:1.35em}
+ .park-cover{max-width:330px;width:95%;margin:26px auto 6px}
+ .park-lab>details,.lab-work{padding:10px 15px}
+ .park-lab .pair,.wiki-index{grid-template-columns:1fr}
+ .park-lab .pair{gap:10px}
+ .park-lab article{padding:12px}
+ .city-plan-app .city-wiki{width:100vw;max-height:96dvh;border-radius:0}
+ .wiki-bar{padding:9px;gap:5px}
+ .city-plan-app .wiki-bar button{font-size:var(--small-size);padding:6px 8px;min-height:42px}
+ .wiki-body{padding:18px 15px 28px;line-height:1.75}
+ .city-plan-app .wiki-links button{font-size:var(--note-size);padding:8px 10px}
+ .city-plan-app .theory-comparison .comparison-scroll{display:none}
+ .mobile-compare{display:block}
+ .mobile-compare details{border-top:1px solid #cadaD2;padding:5px 0}
+ .mobile-compare details>div{margin:10px 0 14px}
+ .mobile-compare details>div>b{color:#275441}
+ .mobile-compare ul{padding-left:19px}
+ .concept-figure{padding:6px}
+ .concept-figure b{font-size:var(--small-size)}
+}
+@media print{.city-wiki,.park-lab,.compare-links{display:none!important}}
+@media(max-width:680px){
+  .city-plan-app .save-actions{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+  .city-plan-app .save-actions>button{padding:6px 3px;min-height:42px}
+  .city-plan-app .save-actions>span{text-align:center;font-size:var(--small-size)}
+  .city-plan-app .city-head{align-items:stretch}
+  .city-plan-app .city-wiki .wiki-body>.wiki-links:first-of-type{display:grid;grid-template-columns:1fr 1fr}
+  .city-plan-app .student-step-next{flex-wrap:wrap;gap:8px}
+}
+
+.city-plan-app .wiki-note {line-height:1.65}
+.city-plan-app .wiki-body :is(h2,h3,h4) {text-wrap:balance}
+.city-plan-app .wiki-body .quiz p[role=status]:not(:empty) {
+  padding:12px 14px;
+  background:var(--p-paper);
+  border-left:3px solid var(--accent);
+}
+.city-plan-app .wiki-body .quiz p[role=status] b {display:block;color:var(--accent)}
+@media(max-width:450px) {
+  .wiki-bar:has(button:nth-child(3)) {display:grid;grid-template-columns:1fr 1fr}
+  .wiki-bar button:nth-child(3) {grid-column:1/-1;margin:0}
+}

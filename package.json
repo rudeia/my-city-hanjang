@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host localhost --port 3013",
     "check": "tsc --noEmit",
-    "test": "node tests/model.test.mjs && node tests/storage.test.mjs",
+    "test": "node tests/model.test.mjs && node tests/storage.test.mjs && node tests/inquiry.test.mjs && node tests/wiki.test.mjs && node tests/comparison.test.mjs",
     "build": "npm run check && vite build",
     "preview": "vite preview --host localhost --port 4173"
   },

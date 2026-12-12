@@ -3,6 +3,7 @@ import {
   COLS,
   ROWS,
   facilityNames,
+  particle,
   roadEdges,
   junctionUsed,
   setRoad,
@@ -24,7 +25,7 @@ export default function CityMap({
 }) {
   const [tool, setTool] = useState<Tool>(""),
     [strategy, setStrategy] = useState<number | null>(null),
-    [notice, setNotice] = useState("시설은 큰 칸, 도로는 칸 사이.");
+    [notice, setNotice] = useState("배치할 시설을 선택하세요.");
   const roads = new Set(plan.roads);
   if (readOnly)
     return (
@@ -37,7 +38,7 @@ export default function CityMap({
           dangerouslySetInnerHTML={{ __html: cityMapSVG(plan) }}
         />
         <figcaption>
-          시설은 큰 칸에, 도로는 칸 사이에 놓았어요. 거리와 시간은 따로 확인해야 해요.
+          큰 칸은 시설, 칸 사이의 선은 도로를 나타낸다. 실제 거리와 이동 시간은 별도로 조사해야 한다.
         </figcaption>
       </figure>
     );
@@ -49,7 +50,7 @@ export default function CityMap({
       return;
     }
     if (tool === "road") {
-      setNotice("도로는 칸 사이 통로를 눌러 놓아요.");
+      setNotice("도로를 놓으려면 칸 사이의 통로를 누르세요.");
       return;
     }
     const cells = plan.cells.map((c, i) =>
@@ -62,8 +63,8 @@ export default function CityMap({
     onChange({ ...plan, cells });
     setNotice(
       tool === "erase"
-        ? "시설을 지웠어요. 도로는 그대로입니다."
-        : `${facilityNames[tool]} 시설을 놓았어요.`,
+        ? "시설을 지웠습니다. 도로는 그대로 남습니다."
+        : `${facilityNames[tool]}${particle(facilityNames[tool],"을","를")} 배치했습니다.`,
     );
   }
   function road(id: string) {
@@ -72,13 +73,14 @@ export default function CityMap({
     onChange(setRoad(plan, id, present));
     setNotice(
       present
-        ? "칸 사이 통로에 도로를 연결했어요. 시설은 그대로입니다."
-        : "도로 구간을 지웠어요. 시설은 그대로입니다.",
+        ? "도로 한 구간을 연결했습니다."
+        : "도로 한 구간을 지웠습니다.",
     );
   }
   const position = (row: number, col: number): CSSProperties => ({ gridRow: row, gridColumn: col });
   return (
     <div className="plan-map-editor">
+      <p id="city-placement-tools" tabIndex={-1} className="tiny">① 시설 선택 → ② 전략 번호 선택 → ③ 칸 선택</p>
       <div className="map-tools" aria-label="놓을 요소">
         {Object.entries(facilityNames).map(([key, name]) => (
           <button
@@ -87,7 +89,7 @@ export default function CityMap({
             aria-pressed={tool === key}
             onClick={() => {
               setTool(key as Facility);
-              setNotice(`${name}을 놓을 큰 칸을 눌러 주세요.`);
+              setNotice("전략 번호를 고른 뒤 원하는 칸에 시설을 놓으세요.");
             }}
             disabled={disabled}
           >
@@ -99,7 +101,7 @@ export default function CityMap({
           aria-pressed={tool === "road"}
           onClick={() => {
             setTool("road");
-            setNotice("칸 사이 통로를 눌러 도로를 연결하거나 지워요.");
+            setNotice("칸 사이의 통로를 누르면 도로가 생깁니다. 다시 누르면 지워집니다.");
           }}
           disabled={disabled}
         >
@@ -124,7 +126,7 @@ export default function CityMap({
           onChange={(e) => setStrategy(e.target.value === "" ? null : Number(e.target.value))}
           disabled={disabled}
         >
-          <option value="">선택 안 함</option>
+          <option value="">번호 없음</option>
           {[0, 1, 2].map((i) => (
             <option value={i} key={i}>
               전략 {i + 1}
@@ -132,6 +134,7 @@ export default function CityMap({
           ))}
         </select>
       </label>
+      <p className="tiny">이미 놓은 시설에 번호를 붙이려면 같은 시설과 번호를 고른 뒤 그 칸을 다시 누르세요. 도로는 칸 사이를 누르세요.</p>
       <div
         className={"facility-grid " + (roadTool ? "road-mode" : "")}
         aria-label="5열 4행의 시설 칸과 칸 사이 도로망"
@@ -170,6 +173,7 @@ export default function CityMap({
           <button
             key={i}
             type="button"
+            data-selected-strategy={cell.strategy===plan.selectedPlan && plan.section==="plans"}
             data-cell={i}
             data-type={cell.type}
             className="facility-cell"
@@ -179,7 +183,7 @@ export default function CityMap({
             onClick={() => place(i)}
           >
             <span className="cell-coordinate" aria-hidden="true">{String.fromCharCode(65 + i % COLS)}{Math.floor(i / COLS) + 1}</span>
-            <span>{cell.type ? facilityNames[cell.type] : "+"}</span>
+            <span className="cell-name">{cell.type==="service" ? <>생활<wbr/>시설</> : cell.type ? facilityNames[cell.type] : "+"}</span>
             {cell.type && cell.strategy !== null && <small>전략 {cell.strategy + 1}</small>}
           </button>
         ))}
